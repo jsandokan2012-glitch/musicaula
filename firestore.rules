@@ -1,0 +1,93 @@
+rules_version = '2';
+
+// Reglas de seguridad de MúsicAula.
+// Roles: admin (documento en /admins/{uid}, se crea a mano en la consola),
+// docente y coordinador (campo "rol" en /usuarios/{uid}, lo asigna el admin),
+// estudiante (sesión anónima vinculada con código de clase + PIN).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(uid())); }
+    function hasUser() { return signedIn() && exists(/databases/$(database)/documents/usuarios/$(uid())); }
+    function rol() { return get(/databases/$(database)/documents/usuarios/$(uid())).data.rol; }
+    function isDocente() { return isAdmin() || (hasUser() && rol() == 'docente'); }
+    function isCoord() { return isAdmin() || (hasUser() && rol() == 'coordinador'); }
+    function isStaff() { return isDocente() || isCoord(); }
+    // Docente dueño del dato (o admin)
+    function ownsExisting() { return isAdmin() || (isDocente() && resource.data.docenteUid == uid()); }
+    function ownsNew() { return isAdmin() || (isDocente() && request.resource.data.docenteUid == uid()); }
+    // Vínculo del estudiante (sesión anónima)
+    function vinculo() { return get(/databases/$(database)/documents/vinculos/$(uid())).data; }
+    function hasVinculo() { return signedIn() && exists(/databases/$(database)/documents/vinculos/$(uid())); }
+
+    match /admins/{id} {
+      allow get: if signedIn() && id == uid();
+      allow list, write: if false;
+    }
+
+    match /usuarios/{id} {
+      allow get: if signedIn() && (id == uid() || isStaff());
+      allow list: if isAdmin();
+      allow create: if signedIn() && id == uid() && request.resource.data.rol == 'pendiente'
+                    && request.resource.data.keys().hasOnly(['nombre', 'email', 'rol', 'creado']);
+      allow update: if isAdmin()
+                    || (signedIn() && id == uid() && request.resource.data.rol == resource.data.rol);
+      allow delete: if isAdmin();
+    }
+
+    match /cursos/{id} {
+      allow read: if isStaff();
+      allow create: if ownsNew() && id.matches('^[a-z0-9]+-[A-F]$');
+      allow update: if ownsExisting() && ownsNew();
+      allow delete: if ownsExisting();
+    }
+
+    match /estudiantes/{id} {
+      allow read: if isCoord() || (isDocente() && resource.data.docenteUid == uid());
+      allow create: if ownsNew();
+      allow update: if ownsExisting() && ownsNew();
+      allow delete: if ownsExisting();
+    }
+
+    // Credencial de acceso: el ID es CODIGO-PIN. Se puede leer por ID exacto, nunca listar.
+    match /claves/{id} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if ownsNew();
+      allow update: if false;
+      allow delete: if ownsExisting();
+    }
+
+    match /vinculos/{id} {
+      allow get: if signedIn() && id == uid();
+      allow list: if false;
+      allow create: if signedIn() && id == uid()
+                    && exists(/databases/$(database)/documents/claves/$(request.resource.data.clave))
+                    && get(/databases/$(database)/documents/claves/$(request.resource.data.clave)).data.estudianteId == request.resource.data.estudianteId
+                    && get(/databases/$(database)/documents/claves/$(request.resource.data.clave)).data.cursoId == request.resource.data.cursoId
+                    && get(/databases/$(database)/documents/claves/$(request.resource.data.clave)).data.docenteUid == request.resource.data.docenteUid;
+      allow update: if false;
+      allow delete: if signedIn() && id == uid();
+    }
+
+    match /resultados/{sid} {
+      allow read: if isCoord()
+                  || (isDocente() && resource.data.docenteUid == uid())
+                  || (hasVinculo() && vinculo().estudianteId == sid);
+      // El estudiante guarda sus propias notas; el docente también, cuando juegan en su dispositivo.
+      allow create, update: if (hasVinculo()
+                  && vinculo().estudianteId == sid
+                  && request.resource.data.cursoId == vinculo().cursoId
+                  && request.resource.data.docenteUid == vinculo().docenteUid)
+                  || (ownsNew() && (resource == null || ownsExisting()));
+      allow delete: if ownsExisting();
+    }
+
+    match /planes/{grado} {
+      allow read: if signedIn();
+      allow write: if isDocente();
+    }
+  }
+}
