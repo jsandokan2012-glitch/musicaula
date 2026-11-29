@@ -114,20 +114,23 @@ function toneReady(){
       envelope:{attack:.005,decay:.7,sustain:.22,release:.9}, modulation:{type:'triangle'},
       modulationEnvelope:{attack:.01,decay:.35,sustain:.15,release:.5}}).connect(rev);
     piano.maxPolyphony=48; piano.volume.value=-9;
-    const bass = new Tone.PolySynth(Tone.MonoSynth,{oscillator:{type:'triangle'},filter:{Q:1,type:'lowpass'},filterEnvelope:{attack:.005,decay:.2,sustain:.3,baseFrequency:180,octaves:2.5},envelope:{attack:.005,decay:.3,sustain:.4,release:.4}}).connect(rev);
-    bass.volume.value=-6;
-    const drum = new Tone.PolySynth(Tone.MembraneSynth,{pitchDecay:.04,octaves:5,envelope:{attack:.001,decay:.35,sustain:0,release:.1}}).toDestination();
+    // Bajo con armónicos: el parlante del celular no reproduce bien frecuencias muy graves
+    const bass = new Tone.PolySynth(Tone.MonoSynth,{oscillator:{type:'sawtooth'},filter:{Q:1,type:'lowpass'},filterEnvelope:{attack:.005,decay:.25,sustain:.5,baseFrequency:400,octaves:2.5},envelope:{attack:.005,decay:.3,sustain:.4,release:.4}}).connect(rev);
+    bass.volume.value=-8;
+    const rich = new Tone.PolySynth(Tone.MonoSynth,{oscillator:{type:'sawtooth'},filter:{Q:.5,type:'lowpass'},filterEnvelope:{attack:.01,decay:.4,sustain:.7,baseFrequency:900,octaves:2},envelope:{attack:.01,decay:.3,sustain:.7,release:.4}}).connect(rev);
+    rich.volume.value=-8;
+    const drum = new Tone.PolySynth(Tone.MembraneSynth,{pitchDecay:.05,octaves:6,envelope:{attack:.001,decay:.35,sustain:0,release:.1}}).toDestination();
     drum.volume.value=-4;
     const click = new Tone.PolySynth(Tone.MembraneSynth,{pitchDecay:.006,octaves:2,envelope:{attack:.001,decay:.06,sustain:0,release:.02}}).toDestination();
-    TS={piano,bass,drum,click};
+    TS={piano,bass,drum,click,rich};
   }
   // Si el audio de Tone.js no arrancó en este equipo, se usa el sintetizador básico del navegador
   return Tone.getContext().rawContext.state==='running';
 }
-function bassNote(m,t,dur){ if(toneReady()){ TS.bass.triggerAttackRelease(mf(m),dur,Tone.now()+.05+t,.9); } else tone(m,t,dur,.3); }
+function bassNote(m,t,dur){ if(toneReady()){ TS.bass.triggerAttackRelease(mf(m),dur,Tone.now()+.05+t,.9); } else tone(m,t,dur,.3,'sawtooth'); }
 function tick(t,accent){ if(toneReady()){ TS.click.triggerAttackRelease(accent?'C6':'G5',.05,Tone.now()+.05+t,accent?1:.6); } else tone(accent?96:91,t,.05,accent?.3:.18,'square'); }
 function tone(m,t,dur,vol=.28,type='triangle'){
-  if(toneReady()){ TS.piano.triggerAttackRelease(mf(m),dur,Tone.now()+.05+t,Math.max(.03,Math.min(1,vol/.45))); return; }
+  if(toneReady()){ (type==='sawtooth'?TS.rich:TS.piano).triggerAttackRelease(mf(m),dur,Tone.now()+.05+t,Math.max(.03,Math.min(1,vol/.45))); return; }
   const c=ac(), o=c.createOscillator(), g=c.createGain(), s=c.currentTime+.05+t;
   o.type=type; o.frequency.value=mf(m);
   g.gain.setValueAtTime(0.0001,s); g.gain.exponentialRampToValueAtTime(vol,s+.02);
@@ -135,9 +138,9 @@ function tone(m,t,dur,vol=.28,type='triangle'){
   o.connect(g).connect(c.destination); o.start(s); o.stop(s+dur+.05);
 }
 function drum(t,vol=.5){
-  if(toneReady()){ TS.drum.triggerAttackRelease('C2',.3,Tone.now()+.05+t,Math.min(1,vol*1.6)); return; }
+  if(toneReady()){ TS.drum.triggerAttackRelease('A2',.3,Tone.now()+.05+t,Math.min(1,vol*1.6)); return; }
   const c=ac(), o=c.createOscillator(), g=c.createGain(), s=c.currentTime+.05+t;
-  o.type='sine'; o.frequency.setValueAtTime(180,s); o.frequency.exponentialRampToValueAtTime(60,s+.18);
+  o.type='triangle'; o.frequency.setValueAtTime(320,s); o.frequency.exponentialRampToValueAtTime(110,s+.18);
   g.gain.setValueAtTime(vol,s); g.gain.exponentialRampToValueAtTime(0.0001,s+.25);
   o.connect(g).connect(c.destination); o.start(s); o.stop(s+.3);
 }
@@ -397,7 +400,7 @@ const theoryQ = (bank)=>(i,ctx)=>{ ctx.order ??= shuffle(BANKS[bank]); const [q,
 
 const GAMES = {
  agudo: twoWay('¿Agudo o grave?','🐦','Pajarito o oso','¿El sonido es agudo como un pajarito o grave como un oso?',{label:'Agudo',big:'🐦'},{label:'Grave',big:'🐻'},
-   hi=>tone(hi?76+rnd(8):40+rnd(6),0,1.2,.3)),
+   hi=>hi?tone(76+rnd(8),0,1.2,.3):tone(43+rnd(5),0,1.4,.45,'sawtooth')),
  fuerte: twoWay('¿Fuerte o suave?','🦁','León o gatito','¿El sonido es fuerte como un león o suave como un gatito?',{label:'Fuerte',big:'🦁'},{label:'Suave',big:'🐱'},
    f=>tone(64+rnd(5),0,1.2,f?.55:.035,'sawtooth')),
  largo: twoWay('¿Largo o corto?','🐍','Culebra o mariquita','¿El sonido es largo como una culebra o corto como una mariquita?',{label:'Largo',big:'🐍'},{label:'Corto',big:'🐞'},
