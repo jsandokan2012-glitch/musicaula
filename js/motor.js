@@ -121,7 +121,8 @@ function toneReady(){
     const click = new Tone.PolySynth(Tone.MembraneSynth,{pitchDecay:.006,octaves:2,envelope:{attack:.001,decay:.06,sustain:0,release:.02}}).toDestination();
     TS={piano,bass,drum,click};
   }
-  return true;
+  // Si el audio de Tone.js no arrancó en este equipo, se usa el sintetizador básico del navegador
+  return Tone.getContext().rawContext.state==='running';
 }
 function bassNote(m,t,dur){ if(toneReady()){ TS.bass.triggerAttackRelease(mf(m),dur,Tone.now()+.05+t,.9); } else tone(m,t,dur,.3); }
 function tick(t,accent){ if(toneReady()){ TS.click.triggerAttackRelease(accent?'C6':'G5',.05,Tone.now()+.05+t,accent?1:.6); } else tone(accent?96:91,t,.05,accent?.3:.18,'square'); }

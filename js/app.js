@@ -482,6 +482,7 @@ function renderGame(){
     <div class="dots">${dots}</div>
     <p class="prompt">${esc(q.prompt)}</p>
     ${q.play?`<button class="listen" data-act="listen">${PLAY_ICON} Escuchar</button>`:''}
+    ${q.play?`<button class="link" data-act="soundtest" style="font-size:.85rem">¿No se escucha? Probar sonido</button>`:''}
     ${q.visual?`<div class="visual">${q.visual}</div>`:''}
     <div class="opts">${q.options.map((o,i)=>`<button class="opt" data-act="ans" data-i="${i}">${o.big?`<span class="big">${o.big}</span>`:''}${o.html||''}${o.label?`<span>${esc(o.label)}</span>`:''}</button>`).join('')}</div>
     <div class="feedback" id="fb" aria-live="polite"></div>
@@ -581,6 +582,10 @@ app.addEventListener('click',async e=>{
   else if(a==='usuarios'){ view={name:'usuarios'}; render(); }
   else if(a==='play'){ unlockAudio(); startGame(b.dataset.g); }
   else if(a==='listen'){ unlockAudio().then(()=>G.q.play()); }
+  else if(a==='soundtest'){ await unlockAudio(); const c=ac(); const o=c.createOscillator(), g=c.createGain(), t=c.currentTime+.05;
+    o.frequency.value=660; g.gain.setValueAtTime(.4,t); g.gain.exponentialRampToValueAtTime(.0001,t+.8); o.connect(g).connect(c.destination); o.start(t); o.stop(t+.9);
+    setTimeout(()=>tone(72,0,.8,.4),1000);
+    toast(`Prueba de sonido: navegador ${c.state}, Tone ${window.Tone?Tone.getContext().rawContext.state:'no cargó'}. Debes oír dos pitidos.`); }
   else if(a==='metro'){ unlockAudio(); if(METRO.on) metroStop(); else metroStart(); b.textContent=METRO.on?'Detener':'Iniciar'; }
   else if(a==='style'){ unlockAudio(); playStyle(b.dataset.s,4); }
   else if(a==='song'){ stopSong(); SONG_OPEN=b.dataset.s; render(); }
@@ -614,10 +619,10 @@ app.addEventListener('change',e=>{
 function unlockAudio(){
   try{
     if(window.Tone){ toneReady(); Tone.start().catch(()=>{}); }
-    const raw = window.Tone ? Tone.getContext().rawContext : ac();
-    if(raw.state!=='running') raw.resume().catch(()=>{});
-    const buf=raw.createBuffer(1,1,22050), src=raw.createBufferSource(); src.buffer=buf; src.connect(raw.destination); src.start(0);
-    return raw.state==='running' ? Promise.resolve() : Promise.race([raw.resume(), new Promise(r=>setTimeout(r,400))]);
+    const ctxs = [ac()]; if(window.Tone) ctxs.push(Tone.getContext().rawContext);
+    for(const raw of ctxs){ if(raw.state!=='running') raw.resume().catch(()=>{});
+      const buf=raw.createBuffer(1,1,22050), src=raw.createBufferSource(); src.buffer=buf; src.connect(raw.destination); src.start(0); }
+    return ctxs.every(c=>c.state==='running') ? Promise.resolve() : Promise.race([Promise.all(ctxs.map(c=>c.resume())), new Promise(r=>setTimeout(r,400))]);
   }catch(e){ try{ ac(); }catch(_){} return Promise.resolve(); }
 }
 ['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,()=>{ unlockAudio(); },{passive:true}));
