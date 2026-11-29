@@ -2,22 +2,22 @@
 /* ===================== Datos curriculares ===================== */
 const LEVELS = [
  { id:'inicial2', name:'Inicial 2', grades:'3 a 5 años', color:'--l1', kids:true, n:6,
-   games:['agudo','fuerte','largo','rapido','cancionK'],
+   games:['silencio','agudo','fuerte','largo','rapido','cancionK'],
    theory:[
     ['Sonido y silencio','Cuando algo vibra, hace sonido. Cuando todo está quieto, hay silencio. ¡Escuchemos!'],
     ['Agudo y grave','El pajarito canta agudo, finito. El oso habla grave, grueso.'],
     ['Fuerte y suave','El león ruge fuerte. El gatito ronronea suave.'],
     ['Rápido y lento','El conejo salta rápido. La tortuga camina lento.'],
-    ['Cantamos','Estrellita, Los pollitos y Martinillo: escúchalas y adivina cuál suena.'] ]},
+    ['Cantamos','Estrellita, Los pollitos, Martinillo, La granja y más: escúchalas y adivina cuál suena.'] ]},
  { id:'preparatoria', name:'Preparatoria', grades:'1.º EGB', color:'--l2', kids:true, n:6,
-   games:['agudo','sube','contar3','rapido','cancionK'],
+   games:['silencio','agudo','sube','contar3','rapido','cancionK'],
    theory:[
     ['El pulso','La música tiene un latido, como tu corazón. Aplaude siguiendo el pulso.'],
     ['Sube y baja','Los sonidos pueden subir como una escalera o bajar como un tobogán.'],
     ['Contar sonidos','Escucha con atención y cuenta cuántas veces suena el tambor.'],
     ['Canciones','Cada canción tiene su melodía. Reconócela desde las primeras notas.'] ]},
  { id:'elemental', name:'Básica Elemental', grades:'2.º a 4.º EGB', color:'--l3', kids:false, n:8,
-   games:['notaE','figura','sube3','contar5','cancion','teoriaE'],
+   games:['notaE','figura','sube3','contar5','oidoE','cancion','teoriaE'],
    theory:[
     ['El pentagrama','Tiene 5 líneas y 4 espacios. Se cuentan de abajo hacia arriba.'],
     ['La clave de Sol','Se dibuja empezando en la 2.ª línea. Esa línea es la nota Sol.'],
@@ -25,7 +25,7 @@ const LEVELS = [
     ['Figuras musicales','Redonda 4 tiempos, blanca 2, negra 1 y corchea medio tiempo.'],
     ['Solfeo de canciones','Estrellita empieza Do Do Sol Sol La La Sol. ¡Cántala con el nombre de las notas!'] ]},
  { id:'media', name:'Básica Media', grades:'5.º a 7.º EGB', color:'--l4', kids:false, n:8,
-   games:['notaM','valor','ritmoM','clasicos','formaM','teoriaM'],
+   games:['notaM','valor','ritmoM','compas','oidoE','clasicos','obras','formaM','teoriaM'],
    theory:[
     ['Líneas adicionales','El Do central se escribe en una línea pequeña debajo del pentagrama.'],
     ['El compás','2/4, 3/4 y 4/4: el número de arriba dice cuántos tiempos tiene cada compás.'],
@@ -34,7 +34,7 @@ const LEVELS = [
     ['Frases musicales','Una canción se arma con frases. Si una frase se repite, la llamamos igual: A. Si es nueva: B.'],
     ['Ritmos clásicos','Vals en 3/4 (un-dos-tres), marcha en 2/4 (izquierda-derecha) y habanera en 2/4 con su ritmo con puntillo.'] ]},
  { id:'superior', name:'Básica Superior', grades:'8.º a 10.º EGB', color:'--l5', kids:false, n:8,
-   games:['ritmoS','intervaloS','acordeS','ecuador','formaS','teoriaS'],
+   games:['ritmoS','intervaloS','acordeS','escala','oidoS','compas','ecuador','formaS','teoriaS'],
    theory:[
     ['Tono y semitono','El semitono es la distancia más pequeña del piano. Mi–Fa y Si–Do son semitonos.'],
     ['La escala mayor','Su fórmula es T T S T T T S. Do mayor no tiene alteraciones.'],
@@ -42,12 +42,12 @@ const LEVELS = [
     ['Acordes','Tres notas a la vez. El mayor suena brillante; el menor, más oscuro.'],
     ['Formas musicales','Binaria AB, ternaria ABA, rondó ABACA: el tema A vuelve entre partes nuevas.'] ]},
  { id:'bachillerato', name:'Bachillerato', grades:'1.º a 3.º BGU', color:'--l6', kids:false, n:8,
-   games:['intervaloB','acordeB','ritmoS','ecuador','clasicos','formaS','teoriaB'],
+   games:['intervaloB','acordeB','escala','ritmoS','ecuador2','clasicos2','obras','formaS','teoriaB'],
    theory:[
     ['Intervalos y calidad','Mayores, menores, justos. Una 3.ª mayor tiene 4 semitonos; la menor, 3.'],
     ['Tríadas','Mayor, menor, disminuida y aumentada se forman apilando terceras.'],
     ['Armaduras','Orden de los sostenidos: Fa Do Sol Re La Mi Si. Los bemoles, al revés.'],
-    ['Ritmos del Ecuador','Pasillo en 3/4, sanjuanito en 2/4, albazo y yaraví en 6/8.'],
+    ['Ritmos del Ecuador','Pasillo en 3/4; sanjuanito, bomba del Chota y pasacalle en 2/4; albazo, yaraví, danzante, tonada y capishca en 6/8.'],
     ['Formas y danzas clásicas','Minueto y vals en 3/4. La sonata tiene exposición, desarrollo y reexposición. Tema con variaciones: A A1 A2…'] ]},
 ];
 const LV = Object.fromEntries(LEVELS.map(l=>[l.id,l]));
@@ -202,18 +202,30 @@ const STYLES = {
   pasillo:   {name:'Pasillo',    meter:'3/4', bpm:100, sub:2, grid:'B.C.C.', prog:MINOR, group:'ec'},
   sanjuanito:{name:'Sanjuanito', meter:'2/4', bpm:116, sub:4, grid:'B.CCB.CC', prog:MINOR, group:'ec'},
   albazo:    {name:'Albazo',     meter:'6/8', bpm:120, sub:1, grid:'B.CB.C', eighth:true, prog:MINOR, group:'ec'},
+  yaravi:    {name:'Yaraví',     meter:'6/8', bpm:62,  sub:1, grid:'B.CC.C', eighth:true, prog:MINOR, group:'ec', dr:'X.....'},
+  danzante:  {name:'Danzante',   meter:'6/8', bpm:84,  sub:1, grid:'B.CB.C', eighth:true, prog:MINOR, group:'ec', dr:'X.xX.x'},
+  tonada:    {name:'Tonada',     meter:'6/8', bpm:100, sub:1, grid:'B.CBCC', eighth:true, prog:MINOR, group:'ec', dr:'X.xXxx'},
+  capishca:  {name:'Capishca',   meter:'6/8', bpm:144, sub:1, grid:'BCCBCC', eighth:true, prog:MINOR, group:'ec', dr:'XxxXxx'},
+  bomba:     {name:'Bomba del Chota', meter:'2/4', bpm:112, sub:4, grid:'B.CCB.CC', prog:MINOR, group:'ec', dr:'X.xxX.xx'},
+  pasacalle: {name:'Pasacalle',  meter:'2/4', bpm:120, sub:2, grid:'BCBC', prog:MAJOR, group:'ec', dr:'XxXx'},
   vals:      {name:'Vals',       meter:'3/4', bpm:168, sub:1, grid:'BCC', prog:MAJOR, group:'cl'},
   marcha:    {name:'Marcha',     meter:'2/4', bpm:112, sub:2, grid:'B.C.', prog:MAJOR, group:'cl'},
   habanera:  {name:'Habanera',   meter:'2/4', bpm:72,  sub:4, grid:'B..CB.C.', prog:MINOR, group:'cl'},
+  minueto:   {name:'Minueto',    meter:'3/4', bpm:108, sub:1, grid:'BCC', prog:MAJOR, group:'cl', dr:'X..'},
+  polca:     {name:'Polca',      meter:'2/4', bpm:132, sub:2, grid:'BCBC', prog:MAJOR, group:'cl', dr:'X.x.'},
+  tango:     {name:'Tango',      meter:'4/4', bpm:116, sub:2, grid:'B.C.B.CC', prog:MINOR, group:'cl', dr:'X.x.X.xx'},
+  bolero:    {name:'Bolero',     meter:'4/4', bpm:80,  sub:2, grid:'B.CCB.C.', prog:MAJOR, group:'cl', dr:'X.xxX.x.'},
 };
 const styleIds = g => Object.keys(STYLES).filter(k=>STYLES[k].group===g);
+const styleLabel = k => `${STYLES[k].name} (${STYLES[k].meter})`;
 function playStyle(id,bars=4){
   const st=STYLES[id]; const beat=60/st.bpm; const step = st.eighth ? beat/2 : beat/st.sub; let t=0;
   for(let bar=0;bar<bars;bar++){ const h=st.prog[bar%st.prog.length];
     [...st.grid].forEach((g,i)=>{ const at=t+i*step;
       if(g==='B'){ bassNote(h.b,at,step*1.8); }
       if(g==='C'){ h.c.forEach(n=>tone(n,at,step*.9,.22)); }
-      if(i===0) drum(at,.25); });
+      const d = st.dr ? st.dr[i] : (i===0?'X':'.');
+      if(d==='X') drum(at,.25); else if(d==='x') drum(at,.12); });
     t += st.grid.length*step; }
   return t;
 }
@@ -224,16 +236,28 @@ const nmidi = n => 12*(+n.slice(-1)+1) + NM[n[0]] + (n.length===3 ? (n[1]==='#'?
 const SOLF = {C:'Do',D:'Re',E:'Mi',F:'Fa',G:'Sol',A:'La',B:'Si'};
 /* Cada nota: "Nota:tiempos:sílaba". "/" separa frases */
 const SONGS = {
-  estrellita:{name:'Estrellita', big:'⭐', origin:'Melodía tradicional francesa (s. XVIII)', bpm:100,
+  estrellita:{name:'Estrellita', big:'⭐', origin:'Melodía tradicional francesa (s. XVIII)', bpm:100, kids:true,
     src:'C4:1:Es C4:1:tre G4:1:lli G4:1:ta A4:1:dón A4:1:de_es G4:2:tás / F4:1:me F4:1:pre E4:1:gun E4:1:to D4:1:qué D4:1:se C4:2:rás / G4:1:en G4:1:el F4:1:cie F4:1:lo_y E4:1:en E4:1:el D4:2:mar / G4:1:un G4:1:dia F4:1:man F4:1:te E4:1:de E4:1:ver D4:2:dad / C4:1:Es C4:1:tre G4:1:lli G4:1:ta A4:1:dón A4:1:de_es G4:2:tás / F4:1:me F4:1:pre E4:1:gun E4:1:to D4:1:qué D4:1:se C4:2:rás'},
-  pollitos:{name:'Los pollitos dicen', big:'🐥', origin:'Canción tradicional hispanoamericana', bpm:108,
+  pollitos:{name:'Los pollitos dicen', big:'🐥', origin:'Canción tradicional hispanoamericana', bpm:108, kids:true,
     src:'C4:1:Los D4:1:po E4:1:lli F4:1:tos G4:1:di G4:1:cen / A4:1:pí A4:1:o A4:1:pí A4:1:o G4:2:pío / F4:1:cuan F4:1:do F4:1:tie F4:1:nen E4:1:ham E4:1:bre / D4:1:cuan D4:1:do D4:1:tie D4:1:nen C4:2:frío'},
-  martinillo:{name:'Martinillo', big:'🔔', origin:'Canon tradicional francés', bpm:110,
+  martinillo:{name:'Martinillo', big:'🔔', origin:'Canon tradicional francés', bpm:110, kids:true,
     src:'C4:1:Mar D4:1:ti E4:1:ni C4:1:llo C4:1:Mar D4:1:ti E4:1:ni C4:1:llo / E4:1:¿dón F4:1:de_es G4:2:tás? E4:1:¿dón F4:1:de_es G4:2:tás? / G4:.5:To A4:.5:ca G4:.5:la F4:.5:cam E4:1:pa C4:1:na G4:.5:to A4:.5:ca G4:.5:la F4:.5:cam E4:1:pa C4:1:na / C4:1:din G3:1:don C4:2:dan C4:1:din G3:1:don C4:2:dan'},
   cucaracha:{name:'La cucaracha', big:'🪳', origin:'Canción tradicional mexicana', bpm:120,
     src:'G4:.5:La G4:.5:cu G4:.5:ca C5:1.5:ra E5:1:cha / G4:.5:la G4:.5:cu G4:.5:ca C5:1.5:ra E5:1:cha / C5:1:ya C5:.5:no B4:.5:pue B4:.5:de A4:.5:ca A4:.5:mi G4:2:nar'},
   alegria:{name:'Himno a la alegría', big:'🎻', origin:'L. van Beethoven, Novena Sinfonía (1824)', bpm:112,
     src:'E4:1: E4:1: F4:1: G4:1: G4:1: F4:1: E4:1: D4:1: / C4:1: C4:1: D4:1: E4:1: E4:1.5: D4:.5: D4:2: / E4:1: E4:1: F4:1: G4:1: G4:1: F4:1: E4:1: D4:1: / C4:1: C4:1: D4:1: E4:1: D4:1.5: C4:.5: C4:2:'},
+  granja:{name:'La granja', big:'🐮', origin:'Melodía tradicional (Old MacDonald)', bpm:120, kids:true,
+    src:'C5:1:La C5:1:gran C5:1:ja G4:1:de A4:1:mi A4:1:tí G4:2:o / E5:1:i E5:1:a D5:1:i D5:1:a C5:3:o / G4:1:y C5:1:tie C5:1:ne C5:1:u G4:1:na A4:1:va A4:1:qui G4:2:ta / E5:1:i E5:1:a D5:1:i D5:1:a C5:3:o'},
+  oveja:{name:'Marita y su oveja', big:'🐑', origin:'Melodía tradicional (Mary had a little lamb)', bpm:112, kids:true,
+    src:'E4:1:Ma D4:1:ri C4:1:ta D4:1:tie E4:1:ne_o E4:1:ve E4:2:ja / D4:1:o D4:1:ve D4:2:ja / E4:1:o G4:1:ve G4:2:ja / E4:1:Ma D4:1:ri C4:1:ta D4:1:tie E4:1:ne_o E4:1:ve E4:1:ji E4:1:ta / D4:1:blan D4:1:ca E4:1:co D4:1:mo C4:4:sal'},
+  puente:{name:'El puente de Londres', big:'🌉', origin:'Canción tradicional inglesa', bpm:116, kids:true,
+    src:'G4:1.5:El A4:.5:puen G4:1:te F4:1:se E4:1:va_a F4:1:ca G4:2:er / D4:1:va_a E4:1:ca F4:2:er / E4:1:va_a F4:1:ca G4:2:er / G4:1.5:El A4:.5:puen G4:1:te F4:1:se E4:1:va_a F4:1:ca G4:2:er / D4:2:be G4:2:lla E4:1:da C4:3:ma'},
+  barquito:{name:'Rema, rema', big:'🚣', origin:'Canción tradicional (Row, row, row your boat)', bpm:100, kids:true,
+    src:'C4:1.5:Re C4:1.5:ma C4:1:re D4:.5:ma E4:1.5:tu / E4:1:bar D4:.5:qui E4:1:to_en F4:.5:el G4:3:mar / C5:.5:a C5:.5:le C5:.5:gre G4:.5:a G4:.5:le G4:.5:gre E4:.5:a E4:.5:le E4:.5:gre C4:.5:a C4:.5:le C4:.5:gre / G4:1:va F4:.5:mos E4:1:a D4:.5:can C4:3:tar'},
+  cuna:{name:'Canción de cuna', big:'🌙', origin:'J. Brahms, Wiegenlied (1868)', bpm:96,
+    src:'E4:.5: E4:.5: G4:2: / E4:.5: E4:.5: G4:2: / E4:.5: G4:.5: C5:1: B4:1.5: A4:.5: A4:1: G4:2: / D4:.5: E4:.5: F4:1: D4:1: D4:.5: E4:.5: F4:2: / D4:.5: F4:.5: B4:.5: A4:.5: G4:1: B4:1: C5:2:'},
+  elisa:{name:'Para Elisa', big:'🎹', origin:'L. van Beethoven (1810)', bpm:80,
+    src:'E5:.5: D#5:.5: E5:.5: D#5:.5: E5:.5: B4:.5: D5:.5: C5:.5: A4:1.5: / C4:.5: E4:.5: A4:.5: B4:1.5: / E4:.5: G#4:.5: B4:.5: C5:1.5: / E4:.5: E5:.5: D#5:.5: E5:.5: D#5:.5: E5:.5: B4:.5: D5:.5: C5:.5: A4:1.5: / C4:.5: E4:.5: A4:.5: B4:1.5: / E4:.5: C5:.5: B4:.5: A4:2:'},
 };
 for(const s of Object.values(SONGS)){
   s.phrases = s.src.split(' / ').map(ph=>ph.trim().split(/\s+/).map(tok=>{ const [n,b,...sy]=tok.split(':'); return {n, m:nmidi(n), b:+b, syl:sy.join(':').replace(/_/g,' ')}; }));
@@ -250,7 +274,7 @@ function playSong(id, maxPhrases=99, highlight=false){
   return t;
 }
 function songSheet(id){ let k=0; const s=SONGS[id];
-  return `<div class="sheet">${s.phrases.map(ph=>`<div class="phrase">${ph.map(nt=>`<span class="syl" id="syl${k++}"><b>${SOLF[nt.n[0]]}</b><span>${esc(nt.syl||'·')}</span></span>`).join('')}</div>`).join('')}</div>`; }
+  return `<div class="sheet">${s.phrases.map(ph=>`<div class="phrase">${ph.map(nt=>`<span class="syl" id="syl${k++}"><b>${SOLF[nt.n[0]]}${nt.n[1]==='#'?'♯':''}</b><span>${esc(nt.syl||'·')}</span></span>`).join('')}</div>`).join('')}</div>`; }
 
 /* ===================== Formas musicales ===================== */
 const PHR = { A:[[0,1],[4,1],[7,1],[4,1],[0,2]], B:[[9,1],[7,1],[5,1],[4,.5],[2,.5],[2,2]], C:[[12,.5],[11,.5],[9,1],[7,1],[5,1],[7,2]] };
@@ -338,15 +362,35 @@ const chordQ = (names)=>()=>{ const n=pick(names), iv=CHORDS[n], L=rnd(5), base=
   return {prompt:'¿Qué acorde escuchas?', options:names.map(l=>({label:l})), answer:names.indexOf(n),
     reveal:vexHTML([{keys:sp.map(x=>x.key),acc:sp.map(x=>x.acc)}]),
     play:()=>{ iv.forEach((s,i)=>tone(base+s,i*.42,.45,.24)); iv.forEach(s=>tone(base+s,1.45,1.5,.18)); }}; };
-const songQ = (ids)=>()=>{ const id=pick(ids);
-  return {prompt:'Escucha el comienzo. ¿Qué canción es?', options:ids.map(k=>({label:SONGS[k].name, big:SONGS[k].big})), answer:ids.indexOf(id),
+/* Elige la respuesta y completa con otras opciones al azar (máximo n), en un orden fijo */
+const choose = (ids,n)=>{ const id=pick(ids); const set=new Set([id,...shuffle(ids.filter(k=>k!==id)).slice(0,n-1)]); const opts=ids.filter(k=>set.has(k)); return {id,opts}; };
+const songQ = (ids,n=4)=>()=>{ const {id,opts}=choose(typeof ids==='function'?ids():ids,n);
+  return {prompt:'Escucha el comienzo. ¿Qué canción es?', options:opts.map(k=>({label:SONGS[k].name, big:SONGS[k].big})), answer:opts.indexOf(id),
     play:()=>playSong(id,2)}; };
 const formQ = (forms)=>()=>{ const f=pick(forms), base=57+rnd(6);
   return {prompt:'Escucha las frases. A es el tema principal. ¿Qué forma tiene?', options:forms.map(k=>({label:FORMS[k]})), answer:forms.indexOf(f),
     reveal:formBlocks(f), revealLabel:'Así estaban ordenadas las frases:', play:()=>playForm(f,base)}; };
-const styleQ = (g)=>()=>{ const ids=styleIds(g), id=pick(ids);
-  return {prompt: g==='ec'?'Escucha el acompañamiento. ¿Qué ritmo ecuatoriano es?':'Escucha el acompañamiento. ¿Qué ritmo es?', options:ids.map(k=>({label:`${STYLES[k].name} (${STYLES[k].meter})`})), answer:ids.indexOf(id),
+const styleQ = (ids,n=4)=>()=>{ const {id,opts}=choose(ids,n);
+  return {prompt: STYLES[id].group==='ec'?'Escucha el acompañamiento. ¿Qué ritmo ecuatoriano es?':'Escucha el acompañamiento. ¿Qué ritmo es?', options:opts.map(k=>({label:styleLabel(k)})), answer:opts.indexOf(id),
     play:()=>playStyle(id,2)}; };
+/* Compás: acentos fuertes cada 2, 3 o 4 tiempos */
+const meterQ = ()=>()=>{ const opts=['2/4','3/4','4/4'], m=pick(opts), n=+m[0], b=.5;
+  return {prompt:'Escucha los acentos (el golpe fuerte). ¿En qué compás está?', options:opts.map(k=>({label:`${k} · ${k[0]} tiempos`})), answer:opts.indexOf(m),
+    play:()=>{ for(let i=0;i<n*4;i++){ const acc=i%n===0; drum(i*b,acc?.6:.12); if(acc) bassNote(48,i*b,b*.9); } }}; };
+/* Escalas: mayor, menor natural o pentatónica (andina) */
+const SCALES = {'Mayor':[0,2,4,5,7,9,11,12],'Menor':[0,2,3,5,7,8,10,12],'Pentatónica':[0,3,5,7,10,12]};
+const SCALE_TIP = {'Mayor':'Suena alegre y brillante.','Menor':'Suena triste u oscura.','Pentatónica':'Tiene 5 notas, como en la música andina.'};
+const scaleQ = (names)=>()=>{ const n=pick(names), base=57+rnd(6), sc=SCALES[n];
+  return {prompt:'Escucha la escala. ¿Qué tipo es?', options:names.map(k=>({label:k})), answer:names.indexOf(n),
+    revealLabel:`Escala ${n.toLowerCase()}:`, reveal:`<p>${SCALE_TIP[n]}</p>`,
+    play:()=>{ sc.forEach((s,i)=>tone(base+s,i*.34,.32)); }}; };
+/* Oído: suena Do y luego otra nota; ¿cuál es? */
+const earQ = (maxIdx)=>()=>{ const k=1+rnd(maxIdx), name=NAMES[k%7], midi=60+12*Math.floor(k/7)+STEPS[k%7];
+  const pool=NAMES.slice(1,Math.min(maxIdx,6)+1); const opts=[name,...shuffle(pool.filter(x=>x!==name)).slice(0,3)].sort((a,b)=>NAMES.indexOf(a)-NAMES.indexOf(b));
+  if(k===7 && !opts.includes('Do')) opts.push('Do');
+  const label = x => x==='Do'&&k===7 ? 'Do agudo' : x;
+  return {prompt:'Primero suena Do. Luego otra nota. ¿Cuál es la segunda?', options:opts.map(l=>({label:label(l)})), answer:opts.indexOf(name),
+    reveal:vexHTML([{keys:['c/4'],d:'h'},{keys:[spell(k,midi).key],d:'h'}]), play:()=>{ tone(60,0,.8); tone(midi,1,1); }}; };
 const theoryQ = (bank)=>(i,ctx)=>{ ctx.order ??= shuffle(BANKS[bank]); const [q,opts,a]=ctx.order[i%ctx.order.length];
   const o=shuffle(opts.map((l,j)=>({label:l,ok:j===a}))); return {prompt:q, options:o, answer:o.findIndex(x=>x.ok)}; };
 
@@ -357,6 +401,8 @@ const GAMES = {
    f=>tone(64+rnd(5),0,1.2,f?.55:.035,'sawtooth')),
  largo: twoWay('¿Largo o corto?','🐍','Culebra o mariquita','¿El sonido es largo como una culebra o corto como una mariquita?',{label:'Largo',big:'🐍'},{label:'Corto',big:'🐞'},
    l=>tone(67,0,l?2.2:.25,.3)),
+ silencio: twoWay('¿Sonido o silencio?','🤫','¿Suena algo?','Escucha con atención. ¿Hay sonido o hay silencio?',{label:'Sonido',big:'🔔'},{label:'Silencio',big:'🤫'},
+   s=>{ if(s) tone(67+rnd(6),.3,1,.3); }),
  rapido: twoWay('¿Rápido o lento?','🐇','Conejo o tortuga','¿La música va rápido como un conejo o lento como una tortuga?',{label:'Rápido',big:'🐇'},{label:'Lento',big:'🐢'},
    r=>{ const m=[60,62,64,65,67,65,64,62,60,62]; if(r) m.forEach((x,i)=>tone(x,i*.15,.13)); else m.slice(0,4).forEach((x,i)=>tone(x,i*.8,.7)); }),
  sube: {title:'Sube o baja',ico:'🪜',desc:'Escalera o tobogán',gen:upQ(false)},
@@ -376,10 +422,17 @@ const GAMES = {
  intervaloB:{title:'Intervalos',ico:'↕',desc:'De 2.ª a 8.ª',gen:intQ([['2.ª mayor',2],['3.ª menor',3],['3.ª mayor',4],['4.ª justa',5],['5.ª justa',7],['6.ª mayor',9],['8.ª justa',12]])},
  acordeS:{title:'Mayor o menor',ico:'🎹',desc:'Reconoce el acorde',gen:chordQ(['Mayor','Menor'])},
  acordeB:{title:'Calidad del acorde',ico:'🎹',desc:'4 tipos de tríada',gen:chordQ(['Mayor','Menor','Disminuido','Aumentado'])},
- ecuador:{title:'Ritmos del Ecuador',ico:'🎸',desc:'Pasillo, sanjuanito o albazo',gen:styleQ('ec')},
- clasicos:{title:'Ritmos clásicos',ico:'🎼',desc:'Vals, marcha o habanera',gen:styleQ('cl')},
- cancionK:{title:'¿Qué canción es?',ico:'🎵',desc:'Estrellita, pollitos, Martinillo',gen:songQ(['estrellita','pollitos','martinillo'])},
- cancion:{title:'¿Qué canción es?',ico:'🎵',desc:'Cinco canciones conocidas',gen:songQ(Object.keys(SONGS))},
+ ecuador:{title:'Ritmos del Ecuador',ico:'🎸',desc:'Pasillo, sanjuanito, albazo, pasacalle',gen:styleQ(['pasillo','sanjuanito','albazo','pasacalle'])},
+ ecuador2:{title:'Más ritmos del Ecuador',ico:'🪘',desc:'Yaraví, danzante, bomba, capishca…',gen:styleQ(styleIds('ec'))},
+ clasicos:{title:'Ritmos clásicos',ico:'🎼',desc:'Vals, marcha o habanera',gen:styleQ(['vals','marcha','habanera'])},
+ clasicos2:{title:'Ritmos y danzas',ico:'💃',desc:'Minueto, polca, tango, bolero…',gen:styleQ(styleIds('cl'))},
+ cancionK:{title:'¿Qué canción es?',ico:'🎵',desc:'Canciones infantiles',gen:songQ(()=>Object.keys(SONGS).filter(k=>SONGS[k].kids),3)},
+ cancion:{title:'¿Qué canción es?',ico:'🎵',desc:'Todas las canciones',gen:songQ(()=>Object.keys(SONGS))},
+ obras:{title:'Obras clásicas',ico:'🎻',desc:'Beethoven y Brahms',gen:songQ(['alegria','elisa','cuna'],3)},
+ compas:{title:'¿En qué compás?',ico:'📏',desc:'2/4, 3/4 o 4/4',gen:meterQ()},
+ oidoE:{title:'Oído: ¿qué nota?',ico:'👂',desc:'De Do a Sol',gen:earQ(4)},
+ oidoS:{title:'Oído: ¿qué nota?',ico:'👂',desc:'De Do a Do agudo',gen:earQ(7)},
+ escala:{title:'Escalas',ico:'🎚',desc:'Mayor, menor o pentatónica',gen:scaleQ(['Mayor','Menor','Pentatónica'])},
  formaM:{title:'Formas musicales',ico:'🧩',desc:'¿AB o ABA?',gen:formQ(['AB','ABA'])},
  formaS:{title:'Formas musicales',ico:'🧩',desc:'Binaria, ternaria, rondó',gen:formQ(['AB','ABA','ABACA','AABB'])},
  teoriaE:{title:'Teoría',ico:'📖',desc:'Preguntas del nivel',gen:theoryQ('E')},

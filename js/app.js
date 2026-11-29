@@ -119,7 +119,45 @@ const resOf = sid => DB.resultados[sid]?.r || {};
 function avgFor(sid, lv, games){ const r=resOf(sid); const vals=games.map(g=>r[lv+':'+g]?.best).filter(v=>v!=null);
   return {avg: vals.length? vals.reduce((a,b)=>a+b,0)/vals.length : null, done: vals.length, total: games.length}; }
 const mean = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : null;
-function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast.h); toast.h=setTimeout(()=>t.hidden=true,2800); }
+/* ===== Importar nombres desde Excel/CSV (SheetJS, se carga solo cuando se usa) ===== */
+const normName = x => String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
+function loadScript(src){ return new Promise((ok,bad)=>{ if(document.querySelector(`script[src="${src}"]`)) return ok(); const sc=document.createElement('script'); sc.src=src; sc.onload=ok; sc.onerror=bad; document.head.appendChild(sc); }); }
+const looksName = v => { const t=String(v).trim(); return /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' .-]{4,}$/.test(t) && /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}\s+[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}/.test(t); };
+const titleCase = t => t===t.toUpperCase() ? t.toLowerCase().replace(/(^|[\s'-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/\b(De|Del|La|Las|Los|Y)\b/g,w=>w.toLowerCase()).replace(/^./,c=>c.toUpperCase()) : t;
+function namesFromRows(rows){
+  rows = rows.map(r=>r.map(c=>String(c??'').replace(/\s+/g,' ').trim()));
+  const H = c => normName(c);
+  let hr=-1, cols=[];
+  for(let i=0;i<Math.min(rows.length,25) && hr<0;i++){
+    const r=rows[i].map(H);
+    const ape=r.findIndex(c=>/^apellidos?\b/.test(c) && !/nombre/.test(c)), nom=r.findIndex(c=>/^nombres?\b/.test(c) && !/apellido/.test(c));
+    const both=r.findIndex(c=>/(apellidos?.*nombres?|nombres?.*apellidos?|estudiantes?|alumnos?|nomina|nombre completo)/.test(c));
+    if(ape>=0 && nom>=0){ hr=i; cols=[ape,nom]; }
+    else if(both>=0){ hr=i; cols=[both]; }
+    else if(nom>=0){ hr=i; cols=[nom]; }
+  }
+  let body = rows.slice(hr+1);
+  if(hr<0){ // sin encabezado: la columna con más valores que parecen nombres
+    const w=Math.max(0,...rows.map(r=>r.length)); let best=-1, bn=0;
+    for(let c=0;c<w;c++){ const n=rows.filter(r=>looksName(r[c]||'')).length; if(n>bn){ bn=n; best=c; } }
+    if(best<0) return []; cols=[best]; body=rows;
+  }
+  const out=[], seen=new Set();
+  for(const r of body){
+    const name=cols.map(c=>r[c]||'').join(' ').replace(/\s+/g,' ').trim();
+    if(!looksName(name)) continue;
+    const k=normName(name); if(seen.has(k)) continue; seen.add(k); out.push(titleCase(name).slice(0,60));
+  }
+  return out;
+}
+async function namesFromFile(f){
+  if(!window.XLSX) await loadScript('lib/xlsx.full.min.js');
+  const wb = XLSX.read(await f.arrayBuffer(), {type:'array'});
+  for(const sn of wb.SheetNames){ const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1, defval:'', raw:false}); const n=namesFromRows(rows); if(n.length) return n; }
+  return [];
+}
+
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast.h); toast.h=setTimeout(()=>t.hidden=true,Math.max(2800,msg.length*70)); }
 
 /* ===================== Vistas ===================== */
 const app = document.getElementById('app');
@@ -295,6 +333,18 @@ function renderCurso(){
     <div class="tabs" role="group" aria-label="Secciones del paralelo">${tabs.map(t=>`<button class="tab" style="--lc:var(${l.color})" aria-pressed="${view.tab===t}" data-act="tab" data-t="${t}">${labels[t]}</button>`).join('')}</div>
     <section class="panel" style="--lc:var(${l.color})">${body}</section>`;
   if(view.tab==='estudiantes' && !READONLY){
+    document.getElementById('estfile')?.addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
+      try{
+        toast('Leyendo el archivo…');
+        const found=await namesFromFile(f), have=new Set(ests.map(s=>normName(s.nombre)));
+        const ta=document.getElementById('estnames'), already=new Set(ta.value.split('\n').map(normName));
+        const fresh=found.filter(n=>!have.has(normName(n)) && !already.has(normName(n)));
+        if(!found.length){ toast('No encontré nombres en ese archivo. Prueba copiando la columna de nombres y pegándola aquí.'); return; }
+        ta.value=[ta.value.trim(),...fresh].filter(Boolean).join('\n'); ta.focus();
+        const skip=found.length-fresh.length;
+        toast(`Encontré ${found.length} nombres${skip?` (${skip} ya estaban)`:''}. Revísalos y toca "Agregar estudiantes".`);
+      }catch(err){ console.warn(err); toast('No pude leer el archivo. Ábrelo en Excel, copia la columna de nombres y pégala aquí.'); }
+    });
     document.getElementById('estform')?.addEventListener('submit',e=>{ e.preventDefault();
       const names=document.getElementById('estnames').value.split(/\n|;/).map(x=>x.trim()).filter(Boolean);
       if(!names.length) return;
@@ -316,7 +366,10 @@ function renderEstudiantes(cur, ests){
     ${full?`<p class="banner warn">Este paralelo ya tiene ${MAX_EST} estudiantes, el máximo.</p>`:`<form id="estform" style="display:flex;flex-direction:column;gap:8px">
       <label class="field" for="estnames">Escribe o pega los nombres, uno por línea (quedan ${MAX_EST-ests.length} cupos)
         <textarea id="estnames" rows="4" class="copy" style="min-height:96px;font-family:var(--body);font-size:.95rem" placeholder="Camila Andrade&#10;Mateo Zambrano&#10;Valentina Quishpe"></textarea></label>
-      <div><button class="btn primary" type="submit">Agregar estudiantes</button></div></form>`}
+      <div class="row"><label class="btn" for="estfile" style="cursor:pointer">📄 Importar lista de Excel</label>
+        <input id="estfile" type="file" accept=".xlsx,.xls,.csv,.ods" hidden>
+        <button class="btn primary" type="submit">Agregar estudiantes</button></div>
+      <p class="note">Puedes subir el Excel que descargas de Runachay (u otro sistema). Los nombres aparecerán arriba para que los revises antes de agregarlos.</p></form>`}
     <div class="tablewrap"><table><thead><tr><th>#</th><th>Estudiante</th><th class="num">PIN</th><th></th></tr></thead><tbody>${ests.map((s,i)=>`<tr><td class="num">${i+1}</td><td><b>${esc(s.nombre)}</b></td><td class="num" style="letter-spacing:.15em;font-weight:800">${esc(s.pin||'')}</td>
       <td>${pendingDelete===s.id?`<button class="btn small danger" data-act="delest" data-id="${s.id}">¿Eliminar con sus notas? Sí</button> <button class="btn small" data-act="nodel">No</button>`:`<button class="btn small ghost" data-act="askdel" data-id="${s.id}">Eliminar</button>`}</td></tr>`).join('') || `<tr><td colspan="4" class="muted">Sin estudiantes todavía.</td></tr>`}</tbody></table></div>
     <div id="csvbox"></div>
