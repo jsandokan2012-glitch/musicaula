@@ -580,7 +580,7 @@ app.addEventListener('click',async e=>{
   else if(a==='coord'){ view={name:'coord'}; render(); }
   else if(a==='usuarios'){ view={name:'usuarios'}; render(); }
   else if(a==='play'){ unlockAudio(); startGame(b.dataset.g); }
-  else if(a==='listen'){ unlockAudio(); G.q.play(); }
+  else if(a==='listen'){ unlockAudio().then(()=>G.q.play()); }
   else if(a==='metro'){ unlockAudio(); if(METRO.on) metroStop(); else metroStart(); b.textContent=METRO.on?'Detener':'Iniciar'; }
   else if(a==='style'){ unlockAudio(); playStyle(b.dataset.s,4); }
   else if(a==='song'){ stopSong(); SONG_OPEN=b.dataset.s; render(); }
@@ -610,4 +610,15 @@ app.addEventListener('change',e=>{
   const el=e.target;
   if(el.dataset.act==='rol'){ const id=el.dataset.id; const u={...DB.usuarios[id], rol:el.value}; put('usuarios', id, u); toast('Rol actualizado'); }
 });
-function unlockAudio(){ if(window.Tone){ toneReady(); try{ Tone.start(); }catch(e){} } else ac(); }
+/* Activa el audio en el primer toque (Android/iPhone lo exigen) y lo reactiva si el sistema lo pausó */
+function unlockAudio(){
+  try{
+    if(window.Tone){ toneReady(); Tone.start().catch(()=>{}); }
+    const raw = window.Tone ? Tone.getContext().rawContext : ac();
+    if(raw.state!=='running') raw.resume().catch(()=>{});
+    const buf=raw.createBuffer(1,1,22050), src=raw.createBufferSource(); src.buffer=buf; src.connect(raw.destination); src.start(0);
+    return raw.state==='running' ? Promise.resolve() : Promise.race([raw.resume(), new Promise(r=>setTimeout(r,400))]);
+  }catch(e){ try{ ac(); }catch(_){} return Promise.resolve(); }
+}
+['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,()=>{ unlockAudio(); },{passive:true}));
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && window.Tone && TS){ Tone.getContext().rawContext.resume?.().catch(()=>{}); } });
