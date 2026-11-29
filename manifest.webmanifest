@@ -1,0 +1,16 @@
+{
+  "name": "MúsicAula",
+  "short_name": "MúsicAula",
+  "description": "Juegos y teoría musical con evaluación por niveles, de Inicial 2 a Bachillerato.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EEF3F1",
+  "theme_color": "#2445C9",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
